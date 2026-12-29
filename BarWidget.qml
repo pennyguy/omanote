@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import Quickshell.Io
 import "Format.js" as Format
 import QtQuick.Layouts
@@ -21,6 +22,12 @@ BarWidget {
   function trUi(en, faText) { return fa ? faText : en }
   readonly property var store: Local.PromptStore
   readonly property string notebookIcon: "󰠮"
+  readonly property string shortcutErrorText: store.shortcutError
+    ? trUi("Copy shortcuts could not be activated. Check Hyprland and retry.",
+           "میان‌برهای کپی فعال نشدن. Hyprland رو چک کن و دوباره امتحان کن.") : ""
+  readonly property string clipboardErrorText: store.clipboardError
+    ? trUi("OmaNote couldn't copy the note. Check wl-clipboard and try again.",
+           "یادداشت کپی نشد. بستهٔ wl-clipboard رو چک کن و دوباره امتحان کن.") : ""
   readonly property color paper: Commons.Color.popups.background
   readonly property bool dark: paper.hslLightness < .5
   readonly property color ink: Qt.tint(Commons.Color.popups.text, Qt.alpha(accent, .10))
@@ -77,7 +84,7 @@ BarWidget {
 
   Process {
     id: writer
-    command: ["/usr/bin/wl-copy", "--type", "text/plain;charset=utf-8"]
+    command: ["/usr/bin/env", "/usr/bin/wl-copy", "--type", "text/plain;charset=utf-8"]
     property string pending: ""
     function enqueue(value) {
       pending = value
@@ -94,6 +101,10 @@ BarWidget {
       stdinEnabled = false
     }
     onExited: code => {
+      const firstFailure = code !== 0 && !root.store.clipboardError
+      root.store.clipboardError = code !== 0
+      if (firstFailure && !root.popupOpen)
+        Quickshell.execDetached(["notify-send", "--app-name=OmaNote", "OmaNote", root.clipboardErrorText])
       if (code !== 0) console.warn("OmaNote clipboard write failed", code)
       if (pending) Qt.callLater(writer.startIfIdle)
     }
@@ -199,8 +210,9 @@ BarWidget {
     id: trigger
     anchors.fill: parent
     bar: root.bar
-    text: root.notebookIcon
-    tooltipText: root.trUi("OmaNote · Right-click for copy shortcuts","OmaNote · کلیک راست برای میان‌برهای کپی")
+    text: root.notebookIcon + (root.shortcutErrorText || root.clipboardErrorText ? " !" : "")
+    tooltipText: [root.shortcutErrorText, root.clipboardErrorText].filter(Boolean).join("\n")
+      || root.trUi("OmaNote · Right-click for copy shortcuts","OmaNote · کلیک راست برای میان‌برهای کپی")
     onPressed: function(mouseButton) {
       if (mouseButton === Qt.LeftButton) root.popupOpen = !root.popupOpen
       else if (mouseButton === Qt.RightButton) {
@@ -577,6 +589,32 @@ BarWidget {
               visible: body.zen && !body.settingsOpen
               onClicked: body.settingsOpen = true
             }
+          }
+          RowLayout {
+            visible: !!root.shortcutErrorText
+            Layout.fillWidth: true
+            layoutDirection: root.fa ? Qt.RightToLeft : Qt.LeftToRight
+            Label {
+              Layout.fillWidth: true
+              text: root.shortcutErrorText
+              wrapMode: Text.WordWrap
+              maximumLineCount: 3
+              elide: Text.ElideNone
+              color: root.rose
+            }
+            Action {
+              text: root.trUi("Retry shortcuts", "امتحان دوبارهٔ میان‌برها")
+              onClicked: root.store.retryShortcuts()
+            }
+          }
+          Label {
+            visible: !!root.clipboardErrorText
+            Layout.fillWidth: true
+            text: root.clipboardErrorText
+            wrapMode: Text.WordWrap
+            maximumLineCount: 3
+            elide: Text.ElideNone
+            color: root.rose
           }
           Rectangle {
             visible: body.styling

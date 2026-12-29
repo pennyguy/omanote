@@ -1,6 +1,6 @@
 # OmaNote
 
-[فارسی](README.fa.md)
+[فارسی](README.fa.md) · [Project journal](JOURNAL.md)
 
 OmaNote keeps notes and reusable prompts in the Omarchy bar. Assign a shortcut to a note, close the panel, and copy the latest text from any app. Paste it with your usual paste shortcut.
 
@@ -25,6 +25,8 @@ If OmaNote is already installed from Git, run `omarchy plugin update masoud.oman
 3. Press **Ctrl+W** to close the panel. Press your assigned shortcut, then paste into another app. The clipboard receives the source text, including Markdown markers.
 
 Right-click the notebook icon to see notes with shortcuts. To free a key, open the note's **Copy shortcut** menu and choose **Remove shortcut**.
+
+If shortcut registration fails, open the panel and select **Retry shortcuts** after checking Hyprland. If a global copy fails, check `wl-clipboard` and press the shortcut again. OmaNote also sends a desktop notification when the panel is closed and the copy first fails.
 
 ## Edit and organize
 

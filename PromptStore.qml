@@ -41,6 +41,9 @@ QtObject {
   // cannot move the shortcut to a different draft.
   readonly property var copyKeys: CopyKeys.keys
   property var busyKeys: []
+  property bool shortcutError: false
+  property bool clipboardError: false
+  signal retryShortcuts()
 
   function ownerOf(key) {
     return copyKeys.includes(key) ? info.findIndex(note => note.copyKey === key) : -1

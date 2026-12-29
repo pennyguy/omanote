@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "masoud.omanote",
   "name": "OmaNote",
-  "version": "4.2.0",
+  "version": "4.2.1",
   "author": "masoud",
   "description": "Save notes and prompts and copy them with global shortcuts.",
   "kinds": ["bar-widget"],
